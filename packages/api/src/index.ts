@@ -1,0 +1,59 @@
+import { Elysia } from "elysia";
+import { cors } from "@elysiajs/cors";
+import { rateLimitMiddleware } from "./middleware/rate-limit.js";
+import { authRoutes } from "./routes/auth.js";
+import { categoryRoutes } from "./routes/categories.js";
+import { receiptRoutes } from "./routes/receipts.js";
+import { buildApiError } from "@gajikemana/shared";
+
+const PORT = Number(process.env["PORT"] ?? 3000);
+const NODE_ENV = process.env["NODE_ENV"] ?? "development";
+
+const app = new Elysia()
+  .use(
+    cors({
+      origin:
+        NODE_ENV === "production"
+          ? ["https://gajikemana.app", "https://www.gajikemana.app"]
+          : true,
+      credentials: true,
+      allowedHeaders: ["Content-Type"],
+      methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    }),
+  )
+  .use(rateLimitMiddleware)
+  .get("/health", () => ({
+    status: "ok",
+    timestamp: new Date().toISOString(),
+    version: "0.1.0",
+  }))
+  .group("/api/v1", (app) =>
+    app
+      .use(authRoutes)
+      .use(categoryRoutes)
+      .use(receiptRoutes),
+  )
+  .onError(({ code, error, set }) => {
+    if (code === "NOT_FOUND") {
+      set.status = 404;
+      return buildApiError("Route not found", "NOT_FOUND");
+    }
+
+    if (code === "VALIDATION") {
+      set.status = 422;
+      return buildApiError(error.message, "VALIDATION_ERROR");
+    }
+
+    // Don't leak internal details in production
+    const message =
+      NODE_ENV === "development" && "message" in error
+        ? (error as { message: string }).message
+        : "Internal server error";
+    set.status = 500;
+    return buildApiError(message, "INTERNAL_ERROR");
+  })
+  .listen(PORT);
+
+console.log(`🚀 Gajikemana API running at http://localhost:${PORT}`);
+
+export type App = typeof app;
