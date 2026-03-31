@@ -1,0 +1,97 @@
+{
+  "nav": {
+    "dashboard": "Beranda",
+    "receipts": "Struk",
+    "budgets": "Anggaran",
+    "analytics": "Analitik",
+    "settings": "Pengaturan",
+    "logout": "Keluar"
+  },
+  "auth": {
+    "login": "Masuk",
+    "register": "Daftar",
+    "logout": "Keluar",
+    "email": "Email",
+    "password": "Kata Sandi",
+    "displayName": "Nama Tampilan",
+    "invalidCredentials": "Email atau kata sandi salah",
+    "emailTaken": "Email sudah terdaftar",
+    "noAccount": "Belum punya akun?",
+    "haveAccount": "Sudah punya akun?",
+    "registerHere": "Daftar di sini",
+    "loginHere": "Masuk di sini"
+  },
+  "dashboard": {
+    "title": "Beranda",
+    "today": "Hari Ini",
+    "thisWeek": "Minggu Ini",
+    "thisMonth": "Bulan Ini",
+    "recentReceipts": "Struk Terbaru",
+    "topStores": "Toko Terbanyak",
+    "budgetStatus": "Status Anggaran",
+    "noReceipts": "Belum ada struk"
+  },
+  "receipt": {
+    "scan": "Scan Struk",
+    "confirm": "Konfirmasi",
+    "cancel": "Batal",
+    "storeName": "Nama Toko",
+    "date": "Tanggal",
+    "total": "Total",
+    "items": "Item",
+    "category": "Kategori",
+    "ocrProcessing": "Memproses struk...",
+    "ocrFailed": "OCR gagal",
+    "manualInput": "Input Manual",
+    "noReceipts": "Belum ada struk",
+    "delete": "Hapus",
+    "edit": "Edit"
+  },
+  "budget": {
+    "title": "Anggaran",
+    "setBudget": "Atur Anggaran",
+    "monthlyBudget": "Anggaran Bulanan",
+    "warning": "Anggaran hampir habis",
+    "exceeded": "Anggaran terlampaui",
+    "nobudgets": "Belum ada anggaran",
+    "addBudget": "Tambah Anggaran"
+  },
+  "analytics": {
+    "title": "Analitik",
+    "trends": "Tren Pengeluaran",
+    "breakdown": "Rincian Kategori",
+    "comparison": "Perbandingan Bulan"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "themeLight": "Terang",
+    "themeDark": "Gelap",
+    "themeSystem": "Sistem",
+    "notifications": "Notifikasi",
+    "deleteAccount": "Hapus Akun",
+    "save": "Simpan"
+  },
+  "errors": {
+    "generic": "Terjadi kesalahan",
+    "network": "Gagal terhubung ke server",
+    "unauthorized": "Sesi habis, silakan masuk kembali",
+    "notFound": "Data tidak ditemukan",
+    "validation": "Data tidak valid"
+  },
+  "common": {
+    "loading": "Memuat...",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "edit": "Edit",
+    "add": "Tambah",
+    "confirm": "Konfirmasi",
+    "close": "Tutup",
+    "search": "Cari",
+    "filter": "Filter",
+    "export": "Ekspor",
+    "noData": "Tidak ada data"
+  }
+}

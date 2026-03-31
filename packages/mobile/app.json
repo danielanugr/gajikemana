@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Gajikemana",
+    "slug": "gajikemana",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f97316"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.gajikemana",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Gajikemana needs camera access to scan your receipts.",
+        "NSPhotoLibraryUsageDescription": "Gajikemana needs photo library access to select receipt images."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f97316"
+      },
+      "package": "app.gajikemana",
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-camera",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Gajikemana needs access to your photos to scan receipts."
+        }
+      ]
+    ],
+    "scheme": "gajikemana",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
