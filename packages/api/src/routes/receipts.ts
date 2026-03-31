@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, t } from "elysia";
 import { db } from "../db/index.js";
 import { receipts, items } from "../db/schema.js";
 import { eq, and, gte, lte, ilike, sql, desc, count } from "drizzle-orm";
@@ -10,66 +10,54 @@ import {
 } from "@gajikemana/shared";
 import { authMiddleware } from "../middleware/auth.js";
 
-const DEFAULT_LIMIT = 20;
-const MAX_LIMIT = 100;
-
 export const receiptRoutes = new Elysia({ prefix: "/receipts" })
   .use(authMiddleware)
 
   // GET /api/v1/receipts?page=1&limit=20&status=&startDate=&endDate=&search=
-  .get("/", async ({ userId, query, set }) => {
-    const page = Math.max(1, parseInt(String(query.page ?? "1"), 10) || 1);
-    const limit = Math.min(
-      MAX_LIMIT,
-      Math.max(1, parseInt(String(query.limit ?? DEFAULT_LIMIT), 10) || DEFAULT_LIMIT),
-    );
-    const offset = (page - 1) * limit;
+  .get(
+    "/",
+    async ({ userId, query }) => {
+      const { page, limit, status, startDate, endDate, search } = query;
+      const offset = (page - 1) * limit;
 
-    const conditions = [eq(receipts.userId, userId)];
+      const conditions = [eq(receipts.userId, userId)];
+      if (status) conditions.push(eq(receipts.status, status));
+      if (startDate) conditions.push(gte(receipts.receiptDate, startDate));
+      if (endDate) conditions.push(lte(receipts.receiptDate, endDate));
+      if (search) conditions.push(ilike(receipts.storeName, `%${search}%`));
 
-    if (query.status) {
-      const status = String(query.status);
-      if (status === "pending" || status === "confirmed" || status === "rejected") {
-        conditions.push(eq(receipts.status, status));
-      } else {
-        set.status = 422;
-        return buildApiError("Invalid status value", "VALIDATION_ERROR");
-      }
-    }
+      const where = and(...conditions);
 
-    if (query.startDate) {
-      conditions.push(gte(receipts.receiptDate, String(query.startDate)));
-    }
+      const [totalResult, rows] = await Promise.all([
+        db.select({ total: count() }).from(receipts).where(where),
+        db
+          .select()
+          .from(receipts)
+          .where(where)
+          .orderBy(desc(receipts.receiptDate), desc(receipts.createdAt))
+          .limit(limit)
+          .offset(offset),
+      ]);
 
-    if (query.endDate) {
-      conditions.push(lte(receipts.receiptDate, String(query.endDate)));
-    }
+      const total = totalResult[0]?.total ?? 0;
+      const totalPages = Math.ceil(total / limit);
 
-    if (query.search) {
-      conditions.push(ilike(receipts.storeName, `%${String(query.search)}%`));
-    }
-
-    const where = and(...conditions);
-
-    const [totalResult, rows] = await Promise.all([
-      db.select({ total: count() }).from(receipts).where(where),
-      db
-        .select()
-        .from(receipts)
-        .where(where)
-        .orderBy(desc(receipts.receiptDate), desc(receipts.createdAt))
-        .limit(limit)
-        .offset(offset),
-    ]);
-
-    const total = totalResult[0]?.total ?? 0;
-    const totalPages = Math.ceil(total / limit);
-
-    return buildApiSuccess({
-      data: rows,
-      meta: { total, page, limit, totalPages },
-    });
-  })
+      return buildApiSuccess({
+        data: rows,
+        meta: { total, page, limit, totalPages },
+      });
+    },
+    {
+      query: t.Object({
+        page: t.Numeric({ default: 1, minimum: 1 }),
+        limit: t.Numeric({ default: 20, minimum: 1, maximum: 100 }),
+        status: t.Optional(t.Union([t.Literal("pending"), t.Literal("confirmed"), t.Literal("rejected")])),
+        startDate: t.Optional(t.String()),
+        endDate: t.Optional(t.String()),
+        search: t.Optional(t.String()),
+      }),
+    },
+  )
 
   // GET /api/v1/receipts/:id
   .get("/:id", async ({ params, userId, set }) => {
@@ -98,7 +86,10 @@ export const receiptRoutes = new Elysia({ prefix: "/receipts" })
     const parsed = createReceiptSchema.safeParse(body);
     if (!parsed.success) {
       set.status = 422;
-      return buildApiError(parsed.error.issues[0]?.message ?? "Validation failed", "VALIDATION_ERROR");
+      return buildApiError(
+        parsed.error.issues[0]?.message ?? "Validation failed",
+        "VALIDATION_ERROR",
+      );
     }
 
     const { items: itemsData, ...receiptData } = parsed.data;
@@ -147,7 +138,10 @@ export const receiptRoutes = new Elysia({ prefix: "/receipts" })
     const parsed = updateReceiptSchema.safeParse(body);
     if (!parsed.success) {
       set.status = 422;
-      return buildApiError(parsed.error.issues[0]?.message ?? "Validation failed", "VALIDATION_ERROR");
+      return buildApiError(
+        parsed.error.issues[0]?.message ?? "Validation failed",
+        "VALIDATION_ERROR",
+      );
     }
 
     const [existing] = await db
@@ -164,10 +158,14 @@ export const receiptRoutes = new Elysia({ prefix: "/receipts" })
     const updateFields: Record<string, unknown> = {
       updatedAt: sql`now()`,
     };
-    if (parsed.data.storeName !== undefined) updateFields["storeName"] = parsed.data.storeName;
-    if (parsed.data.receiptDate !== undefined) updateFields["receiptDate"] = parsed.data.receiptDate;
-    if (parsed.data.totalAmount !== undefined) updateFields["totalAmount"] = String(parsed.data.totalAmount);
-    if (parsed.data.status !== undefined) updateFields["status"] = parsed.data.status;
+    if (parsed.data.storeName !== undefined)
+      updateFields["storeName"] = parsed.data.storeName;
+    if (parsed.data.receiptDate !== undefined)
+      updateFields["receiptDate"] = parsed.data.receiptDate;
+    if (parsed.data.totalAmount !== undefined)
+      updateFields["totalAmount"] = String(parsed.data.totalAmount);
+    if (parsed.data.status !== undefined)
+      updateFields["status"] = parsed.data.status;
 
     const [updated] = await db
       .update(receipts)

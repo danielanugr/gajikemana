@@ -8,8 +8,14 @@ import { buildApiError } from "@gajikemana/shared";
 
 const PORT = Number(process.env["PORT"] ?? 3000);
 const NODE_ENV = process.env["NODE_ENV"] ?? "development";
+const COOKIE_SECRET = process.env["COOKIE_SECRET"] ?? "change-me-in-production";
 
-const app = new Elysia()
+const app = new Elysia({
+  cookie: {
+    secrets: COOKIE_SECRET,
+    sign: ["session_token"],
+  },
+})
   .use(
     cors({
       origin:
@@ -28,10 +34,7 @@ const app = new Elysia()
     version: "0.1.0",
   }))
   .group("/api/v1", (app) =>
-    app
-      .use(authRoutes)
-      .use(categoryRoutes)
-      .use(receiptRoutes),
+    app.use(authRoutes).use(categoryRoutes).use(receiptRoutes),
   )
   .onError(({ code, error, set }) => {
     if (code === "NOT_FOUND") {

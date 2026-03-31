@@ -1,16 +1,16 @@
-import Elysia from "elysia";
+import Elysia, { status } from "elysia";
 import { db } from "../db/index.js";
 import { sessions, users } from "../db/schema.js";
 import { and, eq, gt } from "drizzle-orm";
 import { buildApiError } from "@gajikemana/shared";
 
-export const authMiddleware = new Elysia({ name: "auth" })
-  .derive({ as: "scoped" }, async ({ cookie, set }) => {
+export const authMiddleware = new Elysia({ name: "auth" }).derive(
+  { as: "scoped" },
+  async ({ cookie }) => {
     const token = cookie["session_token"]?.value;
 
     if (!token) {
-      set.status = 401;
-      throw new Error(buildApiError("Authentication required", "UNAUTHORIZED").error);
+      throw status(401, buildApiError("Authentication required", "UNAUTHORIZED"));
     }
 
     const [row] = await db
@@ -33,8 +33,7 @@ export const authMiddleware = new Elysia({ name: "auth" })
       .limit(1);
 
     if (!row) {
-      set.status = 401;
-      throw new Error(buildApiError("Session expired or invalid", "SESSION_INVALID").error);
+      throw status(401, buildApiError("Session expired or invalid", "SESSION_INVALID"));
     }
 
     return {
@@ -46,4 +45,5 @@ export const authMiddleware = new Elysia({ name: "auth" })
         themePreference: row.themePreference,
       },
     };
-  });
+  },
+);

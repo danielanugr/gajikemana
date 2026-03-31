@@ -12,7 +12,6 @@ import {
   DEFAULT_CATEGORIES,
   SESSION_DURATION_DAYS,
 } from "@gajikemana/shared";
-import { authMiddleware } from "../middleware/auth.js";
 
 const SESSION_DURATION_MS = SESSION_DURATION_DAYS * 24 * 60 * 60 * 1000;
 
@@ -40,7 +39,10 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
       set.status = 422;
-      return buildApiError(parsed.error.issues[0]?.message ?? "Validation failed", "VALIDATION_ERROR");
+      return buildApiError(
+        parsed.error.issues[0]?.message ?? "Validation failed",
+        "VALIDATION_ERROR",
+      );
     }
 
     const { email, password, displayName } = parsed.data;
@@ -80,9 +82,11 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
     }
 
     // Seed default categories for the new user
-    await db.insert(categories).values(
-      DEFAULT_CATEGORIES.map((cat) => ({ ...cat, userId: newUser.id })),
-    );
+    await db
+      .insert(categories)
+      .values(
+        DEFAULT_CATEGORIES.map((cat) => ({ ...cat, userId: newUser.id })),
+      );
 
     const token = generateSessionToken();
     const expiresAt = makeSessionExpiry();
@@ -108,7 +112,10 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
       set.status = 422;
-      return buildApiError(parsed.error.issues[0]?.message ?? "Validation failed", "VALIDATION_ERROR");
+      return buildApiError(
+        parsed.error.issues[0]?.message ?? "Validation failed",
+        "VALIDATION_ERROR",
+      );
     }
 
     const { email, password } = parsed.data;
@@ -159,9 +166,7 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
     const token = cookie["session_token"]?.value;
 
     if (token) {
-      await db
-        .delete(sessions)
-        .where(eq(sessions.token, String(token)));
+      await db.delete(sessions).where(eq(sessions.token, String(token)));
 
       const sessionCookie = cookie["session_token"];
       if (sessionCookie) {

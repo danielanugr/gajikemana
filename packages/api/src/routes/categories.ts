@@ -29,7 +29,10 @@ export const categoryRoutes = new Elysia({ prefix: "/categories" })
     const parsed = createCategorySchema.safeParse(body);
     if (!parsed.success) {
       set.status = 422;
-      return buildApiError(parsed.error.issues[0]?.message ?? "Validation failed", "VALIDATION_ERROR");
+      return buildApiError(
+        parsed.error.issues[0]?.message ?? "Validation failed",
+        "VALIDATION_ERROR",
+      );
     }
 
     const [created] = await db
@@ -52,7 +55,10 @@ export const categoryRoutes = new Elysia({ prefix: "/categories" })
     const parsed = updateCategorySchema.safeParse(body);
     if (!parsed.success) {
       set.status = 422;
-      return buildApiError(parsed.error.issues[0]?.message ?? "Validation failed", "VALIDATION_ERROR");
+      return buildApiError(
+        parsed.error.issues[0]?.message ?? "Validation failed",
+        "VALIDATION_ERROR",
+      );
     }
 
     const [existing] = await db
@@ -68,13 +74,17 @@ export const categoryRoutes = new Elysia({ prefix: "/categories" })
 
     if (existing.isDefault) {
       set.status = 403;
-      return buildApiError("Default categories cannot be modified", "FORBIDDEN");
+      return buildApiError(
+        "Default categories cannot be modified",
+        "FORBIDDEN",
+      );
     }
 
     const updateFields: Record<string, string> = {};
     if (parsed.data.name !== undefined) updateFields["name"] = parsed.data.name;
     if (parsed.data.icon !== undefined) updateFields["icon"] = parsed.data.icon;
-    if (parsed.data.color !== undefined) updateFields["color"] = parsed.data.color;
+    if (parsed.data.color !== undefined)
+      updateFields["color"] = parsed.data.color;
 
     if (Object.keys(updateFields).length === 0) {
       return buildApiSuccess(existing);
