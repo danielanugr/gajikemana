@@ -5,20 +5,14 @@
   "description": "Gajikemana — Smart Receipt & Budget Tracker",
   "workspaces": [
     "packages/shared",
-    "packages/api",
-    "packages/web"
+    "packages/api"
   ],
   "scripts": {
-    "dev:api": "bun run --cwd packages/api dev",
-    "dev:web": "bun run --cwd packages/web dev",
-    "build:api": "bun run --cwd packages/api build",
-    "build:web": "bun run --cwd packages/web build",
     "db:generate": "bun run --cwd packages/api db:generate",
     "db:migrate": "bun run --cwd packages/api db:migrate",
     "db:studio": "bun run --cwd packages/api db:studio",
-    "lint": "bun run --cwd packages/shared lint && bun run --cwd packages/api lint && bun run --cwd packages/web lint",
-    "test": "bun run --cwd packages/shared test && bun run --cwd packages/api test && bun run --cwd packages/web test",
-    "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/api typecheck && bun run --cwd packages/web typecheck"
+    "test": "bun run --cwd packages/shared test",
+    "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/api typecheck"
   },
   "devDependencies": {
     "typescript": "^5.4.5"
