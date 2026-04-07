@@ -10,7 +10,10 @@ export const authMiddleware = new Elysia({ name: "auth" }).derive(
     const token = cookie["session_token"]?.value;
 
     if (!token) {
-      throw status(401, buildApiError("Authentication required", "UNAUTHORIZED"));
+      throw status(
+        401,
+        buildApiError("Authentication required", "UNAUTHORIZED"),
+      );
     }
 
     const [row] = await db
@@ -33,7 +36,10 @@ export const authMiddleware = new Elysia({ name: "auth" }).derive(
       .limit(1);
 
     if (!row) {
-      throw status(401, buildApiError("Session expired or invalid", "SESSION_INVALID"));
+      throw status(
+        401,
+        buildApiError("Session expired or invalid", "SESSION_INVALID"),
+      );
     }
 
     return {

@@ -51,7 +51,13 @@ export const receiptRoutes = new Elysia({ prefix: "/receipts" })
       query: t.Object({
         page: t.Numeric({ default: 1, minimum: 1 }),
         limit: t.Numeric({ default: 20, minimum: 1, maximum: 100 }),
-        status: t.Optional(t.Union([t.Literal("pending"), t.Literal("confirmed"), t.Literal("rejected")])),
+        status: t.Optional(
+          t.Union([
+            t.Literal("pending"),
+            t.Literal("confirmed"),
+            t.Literal("rejected"),
+          ]),
+        ),
         startDate: t.Optional(t.String()),
         endDate: t.Optional(t.String()),
         search: t.Optional(t.String()),
