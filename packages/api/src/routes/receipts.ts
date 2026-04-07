@@ -7,6 +7,7 @@ import {
   buildApiError,
   createReceiptSchema,
   updateReceiptSchema,
+  toISODate,
 } from "@gajikemana/shared";
 import { authMiddleware } from "../middleware/auth.js";
 
@@ -61,6 +62,62 @@ export const receiptRoutes = new Elysia({ prefix: "/receipts" })
         startDate: t.Optional(t.String()),
         endDate: t.Optional(t.String()),
         search: t.Optional(t.String()),
+      }),
+    },
+  )
+
+  // GET /api/v1/receipts/summary?period=daily|weekly|monthly
+  // Returns aggregate spending totals for the given period (confirmed receipts only)
+  .get(
+    "/summary",
+    async ({ userId, query }) => {
+      const { period } = query;
+      const now = new Date();
+
+      let startDate: Date;
+      if (period === "daily") {
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      } else if (period === "weekly") {
+        startDate = new Date(now);
+        startDate.setDate(startDate.getDate() - 6);
+      } else {
+        // monthly — first day of current month
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+
+      const startDateStr = toISODate(startDate);
+      const endDateStr = toISODate(now);
+
+      const [result] = await db
+        .select({
+          totalAmount: sql<string>`coalesce(sum(${receipts.totalAmount}::numeric), 0)`,
+          receiptCount: sql<number>`cast(count(${receipts.id}) as int)`,
+        })
+        .from(receipts)
+        .where(
+          and(
+            eq(receipts.userId, userId),
+            eq(receipts.status, "confirmed"),
+            gte(receipts.receiptDate, startDateStr),
+            lte(receipts.receiptDate, endDateStr),
+          ),
+        );
+
+      return buildApiSuccess({
+        period,
+        totalAmount: parseFloat(result?.totalAmount ?? "0"),
+        receiptCount: result?.receiptCount ?? 0,
+        startDate: startDateStr,
+        endDate: endDateStr,
+      });
+    },
+    {
+      query: t.Object({
+        period: t.Union([
+          t.Literal("daily"),
+          t.Literal("weekly"),
+          t.Literal("monthly"),
+        ]),
       }),
     },
   )

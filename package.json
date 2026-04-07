@@ -11,7 +11,9 @@
     "db:generate": "bun run --cwd packages/api db:generate",
     "db:migrate": "bun run --cwd packages/api db:migrate",
     "db:studio": "bun run --cwd packages/api db:studio",
-    "test": "bun run --cwd packages/shared test",
+    "test": "bun test packages/shared/src && bun test packages/api/src",
+    "test:shared": "bun test packages/shared/src",
+    "test:api": "bun test packages/api/src",
     "typecheck": "bun run --cwd packages/shared typecheck && bun run --cwd packages/api typecheck"
   },
   "devDependencies": {

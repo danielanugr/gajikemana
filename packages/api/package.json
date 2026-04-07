@@ -19,10 +19,11 @@
     "@elysiajs/bearer": "^1.1.2",
     "@elysiajs/cors": "^1.1.0",
     "@gajikemana/shared": "workspace:*",
+    "@sinclair/typebox": "^0.34.0",
+    "bcryptjs": "^2.4.3",
     "drizzle-orm": "^0.31.4",
     "elysia": "^1.1.25",
     "postgres": "^3.4.4",
-    "bcryptjs": "^2.4.3",
     "zod": "^3.23.8"
   },
   "devDependencies": {
